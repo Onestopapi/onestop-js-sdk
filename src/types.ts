@@ -110,6 +110,8 @@ export interface CloudflareCall {
   iframeUrl?: string;
   imageHeight?: number;
   imageWidth?: number;
+  /** The challenge image response's Server-Timing header, when requested by the script. */
+  imageServerTiming?: string;
   patStatus?: number;
   action?: string;
   cData?: string;

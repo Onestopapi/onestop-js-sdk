@@ -1,7 +1,7 @@
 // Cloudflare WAF: the page answers 403 with the managed challenge. Load the
 // challenge script, then send the requests each step returns until the form
 // POST that sets cf_clearance.
-import { OneStop, type CloudflareCall, type Session } from "onestop-antibot";
+import { OneStop, cloudflareBodyBytes, type CloudflareCall, type Session } from "onestop-antibot";
 import * as httpclient from "./httpclient.ts";
 
 const apiKey = "YOUR_API_KEY";
@@ -65,7 +65,7 @@ async function runChallengeLoop(hc: httpclient.Client, session: Session, page: h
     const next: CloudflareCall = { context: step.context };
     for (const r of step.requests) {
       if (r.purpose === "form") hc.followRedirects(false);
-      const res = await hc.do(r.method, r.url, httpclient.cloudflare(r, acceptLanguage, page.url, frameUrl), r.body);
+      const res = await hc.do(r.method, r.url, httpclient.cloudflare(r, acceptLanguage, page.url, frameUrl), cloudflareBodyBytes(r));
       switch (r.purpose) {
         case "challenge":
           if (res.status !== 200) httpclient.fatal(`FAIL challenge request returned ${res.status}`);
@@ -79,6 +79,7 @@ async function runChallengeLoop(hc: httpclient.Client, session: Session, page: h
           break;
         case "image":
           [next.imageWidth, next.imageHeight] = httpclient.pngSize(res.bytes);
+          next.imageServerTiming = res.header("server-timing");
           break;
         case "pat":
           next.patStatus = res.status; // a 4xx is normal

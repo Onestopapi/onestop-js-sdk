@@ -219,6 +219,7 @@ export class Session {
       iframeUrl: omit(call.iframeUrl),
       imageHeight: omitNull(call.imageHeight),
       imageWidth: omitNull(call.imageWidth),
+      imageServerTiming: omit(call.imageServerTiming),
       patStatus: omitNull(call.patStatus),
       action: omit(call.action),
       cData: omit(call.cData),

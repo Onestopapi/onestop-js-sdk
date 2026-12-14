@@ -1,7 +1,7 @@
 // Cloudflare Turnstile: load the widget's api.js and its iframe, then send
 // the requests each step returns until the API returns the token.
 import { randomInt } from "node:crypto";
-import { OneStop, type CloudflareCall, type Session } from "onestop-antibot";
+import { OneStop, cloudflareBodyBytes, type CloudflareCall, type Session } from "onestop-antibot";
 import * as httpclient from "./httpclient.ts";
 
 const apiKey = "YOUR_API_KEY";
@@ -79,7 +79,7 @@ async function runChallengeLoop(hc: httpclient.Client, session: Session, page: h
   while (!step.token) {
     const next: CloudflareCall = { context: step.context, action, cData };
     for (const r of step.requests) {
-      const res = await hc.do(r.method, r.url, httpclient.cloudflare(r, acceptLanguage, page.url, frameUrl), r.body);
+      const res = await hc.do(r.method, r.url, httpclient.cloudflare(r, acceptLanguage, page.url, frameUrl), cloudflareBodyBytes(r));
       switch (r.purpose) {
         case "challenge":
           if (res.status !== 200) httpclient.fatal(`FAIL challenge request returned ${res.status}`);
@@ -93,6 +93,7 @@ async function runChallengeLoop(hc: httpclient.Client, session: Session, page: h
           break;
         case "image":
           [next.imageWidth, next.imageHeight] = httpclient.pngSize(res.bytes);
+          next.imageServerTiming = res.header("server-timing");
           break;
         case "pat":
           next.patStatus = res.status; // a 4xx is normal

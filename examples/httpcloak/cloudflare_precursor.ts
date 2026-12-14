@@ -1,7 +1,7 @@
 // Cloudflare precursor: the page loads a /scripts/precursor/ script that
 // makes up to five small POSTs. Each reply is {"i": seconds, "n": done}:
 // n true stops; the API turns a long i into its sleep.
-import { OneStop, type CloudflareCall, type Session } from "onestop-antibot";
+import { OneStop, cloudflareBodyBytes, type CloudflareCall, type Session } from "onestop-antibot";
 import * as httpclient from "./httpclient.ts";
 
 const apiKey = "YOUR_API_KEY";
@@ -67,7 +67,7 @@ async function runChallengeLoop(hc: httpclient.Client, session: Session, page: h
     const step = await session.cloudflarePrecursor(call).catch(httpclient.fail("precursor"));
     call = { context: step.context };
     for (const r of step.requests) {
-      const res = await hc.do(r.method, r.url, httpclient.post(acceptLanguage, "text/plain;charset=UTF-8", origin, page.url).with(r.headers), r.body);
+      const res = await hc.do(r.method, r.url, httpclient.post(acceptLanguage, "text/plain;charset=UTF-8", origin, page.url).with(r.headers), cloudflareBodyBytes(r));
       const reply = res.json<PrecursorReply>();
       if (res.status < 200 || res.status > 299 || !reply) httpclient.fatal(`FAIL precursor POST ${posts} returned ${res.status}: ${res.body}`);
       if (reply.n) return "precursor POSTs 2xx until n:true";

@@ -88,6 +88,7 @@ export interface CloudflareWire extends Identity {
   iframeUrl?: string;
   imageHeight?: number;
   imageWidth?: number;
+  imageServerTiming?: string;
   patStatus?: number;
   action?: string;
   cData?: string;
